@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<script>
+  (function() {
+    var GA_ID = 'G-5B0573C7YB';
+    var isLocalDev = ['localhost', '127.0.0.1', ''].includes(location.hostname);
+    if (isLocalDev) return;
+    try { if (/[?&]no_ga=0/.test(location.search)) localStorage.removeItem('no_ga'); if (/[?&]no_ga=1/.test(location.search)) localStorage.setItem('no_ga', '1'); if (localStorage.getItem('no_ga') === '1') return; } catch (e) {}
+    var gaQ = new URLSearchParams(location.search); if (gaQ.get('obs') === '1' || gaQ.get('no_ga') === '1') return;
+    var s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID;
+    document.head.appendChild(s);
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){ dataLayer.push(arguments); }
+    gtag('js', new Date());
+    gtag('config', GA_ID);
+    document.addEventListener('click', function(e) {
+      var a = e.target && e.target.closest ? e.target.closest('a[href*="booth.pm"]:not([href*="/search"])') : null;
+      if (!a) return;
+      gtag('event', 'booth_click', { link_url: a.href, link_id: a.id || '', link_text: (a.textContent || '').trim().slice(0, 40) });
+    });
+  })();
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="1週間の予定表を無料で作成(登録不要)。日付つきの表に予定を入れるだけ。区切りなし・午前午後夜を選べて、やることメモつき。A4の横・縦で印刷、画像保存・PDF保存も。空欄のまま印刷すれば手書き用の週間予定表テンプレートに。祝日は赤、子供の1週間のスケジュール表にも。">
+<link rel="canonical" href="https://uuhai0625.github.io/shuukan-yoteihyou/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:title" content="週間予定表メーカー|1週間の予定表・スケジュール表テンプレートを無料で作成・横/縦・午前午後・やることメモ・A4印刷・PDF保存">
+<meta property="og:description" content="1週間の予定表を無料で作成(登録不要)。日付つきの表に予定を入れるだけ。区切りなし・午前午後夜を選べて、やることメモつき。A4の横・縦で印刷、画像保存・PDF保存も。空欄のまま印刷すれば手書き用の週間予定表テンプレートに。祝日は赤、子供の1週間のスケジュール表にも。">
+<meta property="og:url" content="https://uuhai0625.github.io/shuukan-yoteihyou/">
+<meta property="og:image" content="https://uuhai0625.github.io/shuukan-yoteihyou/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<title>週間予定表メーカー|1週間の予定表・スケジュール表テンプレートを無料で作成・横/縦・午前午後・やることメモ・A4印刷・PDF保存</title>
+<style>
+  :root {
+    --bg: #f3f6fb;
+    --panel: #ffffff;
+    --border: #d6dfec;
+    --field-border: #5f6878;
+    --text: #1f2633;
+    --muted: #535c6b;
+    --accent: #2f6fb5;
+    --accent-dark: #1d4f8a;
+    --ng: #b3261e;
+    --locked: #c3cfe0;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif; background: var(--bg); color: var(--text); line-height: 1.7; }
+  header { background: linear-gradient(135deg, var(--accent), var(--accent-dark)); color: #fff; padding: 24px 20px 18px; text-align: center; }
+  header h1 { margin: 0 0 6px; font-size: 1.35rem; }
+  header p { margin: 0; font-size: .9rem; }
+  main { max-width: 1040px; margin: 0 auto; padding: 22px 16px 50px; }
+  main > * { min-width: 0; }
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+  .layout > div { min-width: 0; }
+  .layout > .col-pv { position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow-y: auto; }
+  section.card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; margin-bottom: 18px; }
+  section.card h2 { margin: 0 0 6px; font-size: 1.05rem; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .desc { color: var(--muted); font-size: .84rem; margin: 0 0 12px; }
+  .fine { color: var(--muted); font-size: .8rem; margin: 8px 0 0; }
+  .badge { display: inline-block; font-size: .7rem; padding: 2px 8px; border-radius: 999px; background: #fff1cc; color: #7a5600; font-weight: bold; }
+  .hidden { display: none !important; }
+  label.field { display: block; margin-bottom: 12px; }
+  .lbl { font-size: .85rem; font-weight: bold; display: block; }
+  .hint { font-size: .78rem; color: var(--muted); font-weight: normal; display: block; margin-top: 2px; }
+  input[type=text], input[type=date], select, textarea { width: 100%; margin-top: 5px; padding: 8px 10px; min-height: 44px; border: 1px solid var(--field-border); border-radius: 8px; font-size: 16px; font-family: inherit; background: #fff; color: var(--text); }
+  textarea { resize: vertical; line-height: 1.5; }
+  input[type=color] { width: 56px; height: 44px; margin-top: 5px; }
+  .row2 { display: flex; gap: 12px; }
+  .row2 > * { flex: 1; min-width: 0; }
+  .names { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 0 10px; }
+  .btn-row { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+  .btn { min-height: 44px; padding: 9px 16px; border-radius: 8px; font-size: .88rem; cursor: pointer; border: 1px solid var(--field-border); background: #fff; color: var(--text); font-family: inherit; }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: bold; }
+  .btn.link, .linkbtn { border: 0; background: none; color: var(--accent-dark); text-decoration: underline; padding: 10px 0; min-height: 44px; cursor: pointer; font-family: inherit; font-size: .84rem; }
+  .btn:disabled { opacity: .6; cursor: default; }
+  .btn:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visible, .linkbtn:focus-visible { outline: 2px solid var(--accent-dark); outline-offset: 2px; }
+  .btn-row .btn { flex: 1; }
+  .status { font-size: .82rem; color: var(--muted); margin-top: 6px; min-height: 1.2em; }
+  .status.err, .err { color: var(--ng); font-weight: bold; }
+  .gridwrap { overflow-x: auto; }
+  table.km { border-collapse: collapse; width: 100%; min-width: 640px; }
+  table.km th { font-size: .82rem; padding: 4px; background: #e8eef7; border: 1px solid var(--border); }
+  table.km th[scope=row] { position: sticky; left: 0; z-index: 1; min-width: 56px; }
+  table.km td { border: 1px solid var(--border); padding: 2px; min-width: 104px; }
+  table.km th.corner { position: sticky; left: 0; z-index: 2; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  table.km textarea { margin: 0; padding: 4px; min-height: 64px; font-size: 16px; border-radius: 4px; line-height: 1.3; }
+  .preview { border: 1px solid var(--border); border-radius: 8px; background: #e3e9f2; padding: 12px; text-align: center; }
+  .preview img { max-width: 100%; max-height: 66vh; height: auto; box-shadow: 0 2px 10px rgba(0,0,0,.18); background: #fff; }
+  .info { font-size: .84rem; margin-top: 8px; }
+  .warn { font-size: .84rem; margin-top: 8px; padding: 8px 10px; border-radius: 8px; background: #fff4e0; border: 1px solid #e6b45c; color: #5c3b00; }
+  .warn:empty { display: none; }
+  .guide { font-size: .86rem; }
+  .guide ul, .guide ol { padding-left: 1.3em; margin: 6px 0; }
+  .guide li { margin: 4px 0; }
+  .locked-panel { border: 1px dashed var(--locked); border-radius: 10px; padding: 16px; text-align: center; color: var(--muted); background: #f8fafd; }
+  .locked-panel .lead { color: var(--text); font-weight: bold; }
+  .locked-panel .feat-list { text-align: left; max-width: 600px; margin: 10px auto; font-size: .85rem; padding-left: 1.2em; }
+  .buy-btn { display: inline-block; margin-top: 8px; background: var(--accent-dark); color: #fff; font-weight: bold; padding: 11px 22px; border-radius: 999px; text-decoration: none; font-size: .9rem; }
+  footer { max-width: 1040px; margin: 0 auto; padding: 0 16px 40px; font-size: .8rem; color: var(--muted); }
+  footer a { color: var(--muted); display: inline-block; padding: 11px 0; }
+  .scrollhint, .pvcap { display: none; }
+  #pvLink { display: inline-block; }
+  #printArea img { display: block; }
+  @media screen { #printArea { display: none; } }
+  @media print {
+    body { background: #fff; }
+    body > *:not(#printArea) { display: none !important; }
+  }
+  @media (max-width: 820px) {
+    .layout { grid-template-columns: minmax(0, 1fr); }
+    .layout > .col-pv { display: contents; }
+    #result-card { order: -1; position: sticky; top: 0; z-index: 5; margin-bottom: 0; padding: 8px 10px; box-shadow: 0 4px 12px rgba(0,0,0,.12); }
+    #result-card h2 { display: none; }
+    #result-card .preview { padding: 6px; }
+    .scrollhint { display: block; margin: 0 0 6px; }
+    .pvcap { display: block; margin: 2px 0 0; text-align: center; }
+    #result-card .preview img { max-height: 28vh; }
+    body.typing #result-card .preview img { max-height: 14vh; }
+    #save-card { order: 2; }
+    html { scroll-padding-top: 32vh; }
+  }
+  @media (max-width: 600px) {
+    .row2 { flex-direction: column; gap: 0; }
+    section.card { padding: 16px 14px; }
+  }
+</style>
+<style id="pageStyle">@page { size: A4 landscape; margin: 0; }</style>
+<!--ANSHIN_CSS_START--><style>:root{--anshin-w:1008px;--anshin-pad:16px}.anshin-strip,.anshin{box-sizing:border-box;width:min(var(--anshin-w),calc(100% - 2 * var(--anshin-pad)));margin-left:auto;margin-right:auto}.anshin-strip{list-style:none;margin-top:10px;margin-bottom:0;padding:0;display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;font-size:.8rem;line-height:1.5}.anshin-strip li{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border:1px solid rgba(20,120,90,.45);border-radius:999px;background:rgba(20,120,90,.07)}.anshin-strip li.anshin-more{border:0;background:none;padding:3px 2px}.anshin-strip a,.anshin a{color:inherit}.anshin{margin-top:18px;margin-bottom:18px;padding:14px 18px;border:1px solid rgba(20,120,90,.45);border-radius:10px;background:rgba(20,120,90,.05);font-size:.86rem;line-height:1.7}.anshin h2{font-size:1rem;margin:0 0 6px}.anshin p{margin:0 0 6px}.anshin ul{margin:0;padding-left:1.2em}.anshin li{margin:3px 0}.anshin details{margin-top:6px}.anshin summary{cursor:pointer;font-weight:bold}.anshin .anshin-meta{margin:8px 0 0;font-size:.8rem;opacity:.85}@media print{.anshin,.anshin-strip{display:none!important}}</style><!--ANSHIN_CSS_END-->
+<!--UPSELL_CSS_START--><style>.upsell-top{box-sizing:border-box;width:min(var(--anshin-w,880px),calc(100% - 2 * var(--anshin-pad,16px)));margin:12px auto 0;font-size:.85rem;line-height:1.6}.upsell-top a{color:inherit}.upsell-assure{list-style:none;margin:12px 0 10px;padding:0;display:flex;flex-wrap:wrap;gap:6px 8px;font-size:.8rem;line-height:1.5}.upsell-assure li{padding:3px 10px;border:1px solid rgba(20,120,90,.45);border-radius:12px;background:rgba(20,120,90,.06)}.upsell-terms{margin:8px 0 0;font-size:.78rem;line-height:1.6;opacity:.85}.upsell-toast{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:9999;box-sizing:border-box;width:min(520px,calc(100% - 24px));padding:14px 56px 14px 16px;border-radius:12px;background:#fff;color:#222;border:1px solid #c9c2d6;box-shadow:0 6px 24px rgba(0,0,0,.18);font-size:.88rem;line-height:1.6}.upsell-toast p{margin:0 0 6px;font-weight:bold}.upsell-toast ul{margin:0 0 10px;padding-left:1.2em}.upsell-toast li{margin:2px 0}.upsell-toast .upsell-note{display:block;margin-top:6px;font-size:.75rem;color:#555}.upsell-toast .upsell-go{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:8px;background:#c9283e;color:#fff;font-weight:bold;text-decoration:none}.upsell-toast.upsell-calm .upsell-go{background:#3f4a63}.upsell-toast .upsell-go:focus-visible,.upsell-toast .upsell-x:focus-visible{outline:3px solid #2560c4;outline-offset:2px}.upsell-toast .upsell-x{position:absolute;top:4px;right:4px;width:44px;height:44px;border:0;border-radius:8px;background:transparent;color:#555;font-size:1.3rem;line-height:1;cursor:pointer}.upsell-inline{white-space:nowrap;color:inherit;text-decoration:underline;text-underline-offset:2px}@media print{.upsell-top,.upsell-assure,.upsell-terms,.upsell-toast,.upsell-inline{display:none!important}}</style><!--UPSELL_CSS_END-->
+<!--JSONLD_START--><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"週間予定表メーカー(無料の週間予定表作成ツール)","url":"https://uuhai0625.github.io/shuukan-yoteihyou/","description":"1週間の予定表を無料で作成(登録不要)。日付つきの表に予定を入れるだけ。区切りなし・午前午後夜を選べて、やることメモつき。A4の横・縦で印刷、画像保存・PDF保存も。空欄のまま印刷すれば手書き用の週間予定表テンプレートに。祝日は赤、子供の1週間のスケジュール表にも。","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","inLanguage":"ja","offers":{"@type":"Offer","price":"0","priceCurrency":"JPY"},"author":{"@type":"Person","name":"uuhai0625","url":"https://uuhai0625.github.io/"}}</script><!--JSONLD_END-->
+</head>
+<body>
+
+<header>
+  <h1>週間予定表メーカー(無料の週間予定表作成ツール)</h1>
+  <p>1週間の予定を入れるだけで、冷蔵庫や机に貼れる週間予定表を作ります。午前・午後・夜の区切り、やることメモつき、A4の横・縦で印刷と画像保存。登録不要・ブラウザだけで使えます</p>
+</header>
+<!--ANSHIN_STRIP_START-->
+<ul class="anshin-strip" aria-label="データの扱い">
+  <li><span aria-hidden="true">✓</span> 入力内容はこの端末の中だけで処理</li>
+  <li><span aria-hidden="true">✓</span> 登録・ログイン不要</li>
+  <li><span aria-hidden="true">✓</span> 仕組みを公開中</li>
+  <li class="anshin-more"><a href="#anshin">データの扱いをくわしく</a></li>
+</ul>
+<!--ANSHIN_STRIP_END-->
+<!--UPSELL_TOP_START--><p class="upsell-top no-print" id="upsellTop">このページは無料のまま使えます。機能を増やしたい方は <a href="#pro-section">買い切り版(¥100・1回払い)<span aria-hidden="true"> ↓</span></a></p><!--UPSELL_TOP_END-->
+
+<main>
+<div class="layout">
+<div>
+
+  <section class="card" id="base-card">
+    <h2>① 週と区切り</h2>
+    <div class="row2">
+      <label class="field">
+        <span class="lbl">見出し</span>
+        <input type="text" id="in-title" maxlength="20" value="" placeholder="今週の予定" data-save>
+      </label>
+      <label class="field">
+        <span class="lbl">始まりの日</span>
+        <input type="date" id="in-start" value="" data-save>
+        <span class="hint">この日から7日分になります(日曜始まりにするときは日曜日を選びます)</span>
+      </label>
+    </div>
+    <label class="field">
+      <span class="lbl">1日の区切り</span>
+      <select id="in-rows" data-save>
+        <option value="one" selected>区切りなし(1日1枠・5行まで)</option>
+        <option value="ampm">午前・午後・夜(3行ずつ)</option>
+        <option value="people">行の名前を自分で決める(家族ごと・朝/放課後など)【買い切り版】</option>
+      </select>
+    </label>
+    
+    <button class="btn link" type="button" id="resetAll">入力を全部消す</button>
+  </section>
+
+  <section class="card" id="grid-card">
+    <h2>② 予定を入れる</h2>
+    <p class="desc"></p>
+    <p class="fine scrollhint">← → 表を横にスクロールすると7日分が見られます</p>
+    <div class="gridwrap"><table class="km" id="kmTable"></table></div>
+    <div class="btn-row"><button class="btn" type="button" id="nextWeek">日付を1週間先へ(予定はそのまま)</button><button class="btn" type="button" id="clearCells">予定を全部消す</button></div>
+    <div class="status" id="gridSt" role="status"></div>
+    <label class="field" style="margin-top:12px;">
+      <span class="lbl">やることメモ(1行に1つ)</span>
+      <textarea id="in-memo" maxlength="300" rows="4" placeholder="例: 給食袋を洗う&#10;歯医者の予約&#10;プリント提出" data-save></textarea>
+    </label>
+  </section>
+
+  <section class="card" id="look-card">
+    <h2>③ 色と大きさ</h2>
+    <div class="row2">
+      <label class="field">
+        <span class="lbl">色</span>
+        <select id="in-theme" data-save>
+          <option value="blue" selected>ブルー</option>
+          <option value="green">グリーン</option>
+          <option value="pink">ピンク</option>
+          <option value="mono">モノクロ(インク節約)</option>
+          
+        </select>
+      </label>
+      <label class="field">
+        <span class="lbl">大きさ</span>
+        <select id="in-size" data-save>
+          <option value="a4l" selected>A4 横(印刷)</option>
+          <option value="a4p">A4 縦(印刷)</option>
+          <option value="post">画像 4:5(1080×1350)</option>
+        </select>
+      </label>
+    </div>
+    
+    <a class="linkbtn" id="moreLink" href="#pro-section" style="display:inline-block;">行の名前を自分で決める(家族ごと・朝/放課後など)のは買い切り版(¥100)</a>
+  </section>
+
+</div>
+<div class="col-pv">
+  <section class="card" id="result-card">
+    <h2>見本</h2>
+    <div class="preview"><a id="pvLink" target="_blank" rel="noopener"><img id="pvImg" alt="週間予定表の見本"></a></div>
+    <p class="fine pvcap">見本(タップで大きく表示)</p>
+  </section>
+  <section class="card" id="save-card">
+    <h2>④ 保存と印刷</h2>
+    <div class="warn" id="warn" aria-live="polite"></div>
+    <div class="info" id="info"></div>
+    <div class="btn-row">
+      <button class="btn primary" type="button" id="printBtn">A4で印刷する</button>
+      <button class="btn" type="button" id="saveBtn">画像を保存(PNG)</button>
+    </div>
+    <div class="status" id="st" role="status"></div>
+    <ul class="fine" style="padding-left:1.2em;">
+      <li>印刷画面で倍率を「デフォルト」(100%)のままにしてください。用紙の向きは見本と同じ(横・縦)にします。PDFにするときは、印刷画面の送信先(プリンター)で「PDFに保存」を選びます。</li>
+      <li>スマホは見本の画像を長押しでも保存できますが、きれいに印刷するときは「画像を保存(PNG)」を使ってください。</li>
+    </ul>
+  </section>
+</div>
+</div>
+
+  <section class="card" id="pro-section">
+    <h2>行の名前を自分で決める(家族ごと・朝/放課後など) <span class="badge">買い切り版 ¥100(税込)</span></h2>
+    <div class="locked-panel">
+      <p class="lead">家族みんなの1週間を1枚に並べたい人、子どもの「朝・放課後・夜」の予定表を作りたい人に。</p>
+      <p>このページの機能は無料でそのまま使えます(区切りなし・午前午後夜の週間予定表と、やることメモ)。買い切り版(ダウンロード購入)では、次の機能が増えます:</p>
+      <ul class="feat-list">
+        <li><strong>行の名前を自分で決める</strong>(2〜5行。家族の名前や「朝・放課後・夜」など。無料版の行は「区切りなし」と「午前・午後・夜」の2種類です)</li>
+        <li><strong>好きな色</strong></li>
+      </ul>
+      <p class="fine">※買い切り版はパソコン(Windows・Mac)で使うHTMLファイルです。ダブルクリックで開くだけで、ネットにつながっていなくても使えます。スマホ・iPadでは開けない機種があり、動作は保証していません(スマホの方は、このページの無料版をお使いください)。</p>
+<!--UPSELL_ASSURE_START--><ul class="upsell-assure" aria-label="買い切り版について"><li>¥100(税込)の1回払い・月額なし</li><li>パソコン向けのHTMLファイル(スマホでは開けない機種あり)</li><li>ネットにつながっていなくても動く</li><li>BOOTHで購入(クレジットカード・楽天ペイは手数料なし、コンビニ・銀行払いは別途手数料)</li></ul><!--UPSELL_ASSURE_END-->
+      <a class="buy-btn" href="https://uuhai0625.booth.pm/items/9273455" id="buyLink" target="_blank" rel="noopener">買い切り版を見る(BOOTH・新しいタブ)</a><!--UPSELL_TERMS_START--><p class="upsell-terms">販売者の情報・返品などの販売条件は、BOOTHの商品ページでご確認ください。BOOTHでの購入にはpixivのアカウントが必要です。</p><!--UPSELL_TERMS_END-->
+    </div>
+  </section>
+
+  <section class="card guide" id="guide">
+    <h2>週間予定表の作り方</h2>
+    <ol>
+      <li>①で始まりの日と、1日の区切り(区切りなし・午前午後夜)を選びます。</li>
+      <li>②の表に予定を入れます。1つのマスに改行で予定を分けて書けます。下にやることメモも書けます。</li>
+      <li>③で色と大きさ(A4横・A4縦・画像)を選びます。</li>
+      <li>④で「A4で印刷する」か「画像を保存(PNG)」を押します。</li>
+    </ol>
+    <h2 style="margin-top:16px;">よくある疑問</h2>
+    <ul>
+      <li><strong>手書き用の週間予定表テンプレートがほしい</strong>: 予定を入れずに印刷すると、日付と枠だけの空欄の予定表になります。毎週印刷して手で書き込めます。</li>
+      <li><strong>縦の予定表にしたい</strong>: ③の大きさを「A4 縦」にすると、曜日が縦に並ぶ形になります。</li>
+      <li><strong>子供の1週間のスケジュール表にしたい</strong>: 午前・午後・夜の区切りにして、習い事や宿題を入れます。文字はマスに入る一番大きな大きさに自動でそろいます(行の名前を「朝・放課後・夜」などに変えるのは買い切り版です)。</li>
+      <li><strong>PDFにしたい</strong>: 「A4で印刷する」を押し、印刷画面の送信先(プリンター)で「PDFに保存」を選びます。</li>
+      <li><strong>祝日は?</strong> 2026年・2027年の祝日(振替休日を含む)は、日曜と同じ赤で表示します。それ以外の年は土日だけ色が変わります。</li>
+      <li><strong>来週も同じ予定を使いたい</strong>: 入れた予定はこのブラウザに残ります。「日付を1週間先へ」を押すと、予定はそのまま次の週の日付になります。</li>
+      <li><strong>入れた内容は?</strong> このブラウザの中だけで処理し、どこにも送信しません。共用のパソコンでは、使い終わったら「入力を全部消す」を押してください。</li>
+    </ul>
+  </section>
+
+</main>
+
+<!--ANSHIN_START-->
+<section class="anshin" id="anshin" aria-labelledby="anshin-title">
+  <h2 id="anshin-title">データの扱いについて</h2>
+  <p>このページには、入力した内容を受け取る仕組みがありません。入力した文字や数字は、あなたのスマホやパソコンの中だけで処理されます。</p>
+  <ul>
+    <li>会員登録・ログイン・メールアドレスの入力はありません。</li>
+    <li>自分で確かめたい方へ: ページを開いたあと機内モードにしても、そのまま使えます。</li>
+  </ul>
+  <details>
+    <summary>もっとくわしく(保存・アクセス解析・公開について)</summary>
+    <ul>
+      <li>保存されるデータは、この端末のこのブラウザの中にだけ残ります(localStorage・sessionStorage)。共用のパソコンでは使い終わったら消してください。</li>
+      <li>アクセス解析(Google Analytics)のため、見たページのURL・参照元・端末やブラウザの種類・おおよその地域(IPアドレスから推定)・Cookieの識別子・BOOTHへのリンクのクリック・どのボタンを押したか(回数や選んだ設定を含む)がGoogleに送られます。目的は利用状況の把握です。入力した文字や画像は送りません。(<a href="https://policies.google.com/technologies/partner-sites?hl=ja" target="_blank" rel="noopener">Googleによるデータの使用</a>/<a href="https://tools.google.com/dlpage/gaoptout?hl=ja" target="_blank" rel="noopener">計測を止めるアドオン</a>。止めてもツールはそのまま使えます)</li>
+      <li>このツールの結果や作成物は目安です。入稿・契約・販売などの前には、印刷所や公式の情報でご確認ください。</li>
+      <li>処理の中身はすべて公開しています(詳しい方向け: <a href="https://github.com/uuhai0625/shuukan-yoteihyou" target="_blank" rel="noopener">GitHub</a>)。</li>
+    </ul>
+  </details>
+  <p class="anshin-meta">作っている人: ウーハイ(個人開発)/不具合・ご質問は<a href="https://x.com/uuhai0625" target="_blank" rel="noopener">X(@uuhai0625)</a>へ/<a href="https://uuhai0625.github.io/" target="_blank" rel="noopener">ほかのツール</a>/この説明の更新日: 2026-10-13</p>
+</section>
+<!--ANSHIN_END-->
+
+<footer>
+  <p id="privacyNote">本ツールは完全にブラウザ内で動作し、入力した内容はどこにも送信されません。</p>
+  <p><a href="https://uuhai0625.booth.pm/" target="_blank" rel="noopener">他のツールも見る(BOOTHショップ)</a></p>
+  <p>不具合・ご要望は X <a href="https://x.com/uuhai0625" target="_blank" rel="noopener">@uuhai0625</a> まで。</p>
+  <p class="related-tools no-print">関連する無料ツール: <a href="https://uuhai0625.github.io/jikanwari-maker/" target="_blank" rel="noopener">時間割メーカー</a> ・ <a href="https://uuhai0625.github.io/kondate-hyo/" target="_blank" rel="noopener">献立表メーカー</a> ・ <a href="https://uuhai0625.github.io/touban-hyo/" target="_blank" rel="noopener">回る当番表メーカー</a> ・ <a href="https://uuhai0625.github.io/photo-calendar-maker/" target="_blank" rel="noopener">写真カレンダーメーカー</a> ・ <a href="https://uuhai0625.github.io/#free-tools">ツール一覧</a></p>
+</footer>
+
+<div id="printArea"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  var EDITION = "free"; // "full" で買い切り完全版
+
+  function track(name, params) {
+    if (!window.dataLayer) return;
+    (function () { window.dataLayer.push(arguments); })("event", name, params || {});
+  }
+  var $ = function (id) { return document.getElementById(id); };
+  function el(tag, attrs, text) {
+    var e = document.createElement(tag);
+    if (attrs) Object.keys(attrs).forEach(function (k) { if (k === "class") e.className = attrs[k]; else e.setAttribute(k, attrs[k]); });
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function setSt(id, msg, err) { var e = $(id); e.textContent = msg; e.classList.toggle("err", !!err); }
+
+  var LAST_KEY = "shuukan_yotei_last_v1";
+  var WD = "日月火水木金土", AMPM = ["午前", "午後", "夜"];
+  var SIZES = { a4l: [3508, 2480], a4p: [2480, 3508], post: [1080, 1350] };
+  var THEMES = {
+    blue:  { main: "#2f6fb5", soft: "#e6eef8" },
+    green: { main: "#3f8f5a", soft: "#e8f4ec" },
+    pink:  { main: "#c9507e", soft: "#fbe8ef" },
+    mono:  { main: "#333333", soft: "#f2f2f2" }
+  };
+  // 祝日(内閣府「国民の祝日」。振替休日・国民の休日を含む)
+  var HOLIDAYS = "2026-01-01 2026-01-12 2026-02-11 2026-02-23 2026-03-20 2026-04-29 2026-05-03 2026-05-04 2026-05-05 2026-05-06 2026-07-20 2026-08-11 2026-09-21 2026-09-22 2026-09-23 2026-10-12 2026-11-03 2026-11-23 " +
+    "2027-01-01 2027-01-11 2027-02-11 2027-02-23 2027-03-21 2027-03-22 2027-04-29 2027-05-03 2027-05-04 2027-05-05 2027-07-19 2027-08-11 2027-09-20 2027-09-23 2027-10-11 2027-11-03 2027-11-23";
+  function isHoliday(d) { return HOLIDAYS.indexOf(ymd(d)) >= 0; }
+  var FONT = '"Hiragino Kaku Gothic ProN", "Yu Gothic", "YuGothic", "Meiryo", sans-serif';
+  var PEOPLE = false;   // 人ごとの行は買い切り版
+
+  // 買い切り版で差し替えるフック(無料版では何もしない)
+  var extendSettings = function (s) { return s; };
+  var syncExtra = function () {};
+  var peopleNames = function () { return []; };
+
+  function oneLine(v, n) { return Array.from(String(v == null ? "" : v).replace(/\s+/g, " ").trim()).slice(0, n).join(""); }
+  function cellText(v, maxLines) { return String(v == null ? "" : v).replace(/\r/g, "").split("\n").map(function (l) { return oneLine(l, 20); }).filter(Boolean).slice(0, maxLines).join("\n"); }
+  function ymd(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+  function realDate(v) {
+    if (typeof v !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(v)) return null;
+    var p = v.split("-").map(Number), d = new Date(p[0], p[1] - 1, p[2]);
+    return d.getFullYear() === p[0] && d.getMonth() === p[1] - 1 && d.getDate() === p[2] ? d : null;
+  }
+  // 月〜木に開いたら今週の月曜、金〜日なら次の月曜
+  function defaultMonday() {
+    var d = new Date(); d.setHours(0, 0, 0, 0);
+    var wd = d.getDay(), back = (wd + 6) % 7;
+    d.setDate(d.getDate() - back + (wd >= 1 && wd <= 4 ? 0 : 7));
+    return d;
+  }
+  function blank() { var c = []; for (var i = 0; i < 7; i++) c.push(["", "", "", "", ""]); return c; }
+  // 区切りごとに別々に覚える(切り替えても中身が混ざらない)
+  var data = { one: blank(), ampm: blank(), people: blank() };
+
+  var lastStart = null;   // 日付の入力の途中(空)でも、直前の正しい日付で描く
+  function startDate() { var d = realDate($("in-start").value); if (d) lastStart = d; return d || lastStart || defaultMonday(); }
+  function rowMode() { var v = $("in-rows").value; return v === "ampm" || (v === "people" && PEOPLE) ? v : "one"; }
+  function rowName(rm, lab, r) { return lab || (rm === "people" ? (r + 1) + "行目" : "予定"); }
+  function maxLines(rm) { return rm === "one" ? 5 : 3; }
+  // 行の見出し(区切りなしは見出しなしの1行)
+  function rowLabels(rm) {
+    if (rm === "ampm") return AMPM.slice();
+    if (rm === "people") return peopleNames();
+    return [""];
+  }
+  function cells() { return data[rowMode()]; }
+
+  // ===== 入力の表 =====
+  function trimNote(raw, n) {
+    var ls = String(raw).replace(/\r/g, "").split("\n").map(function (l) { return l.replace(/\s+/g, " ").trim(); }).filter(Boolean);
+    var over = ls.length > n || ls.some(function (l) { return Array.from(l).length > 20; });
+    if (over) setSt("gridSt", "1マスは" + n + "行・1行20字までです(はみ出した分は入りません)。");
+    else if ($("gridSt").textContent.indexOf("1マスは") === 0) setSt("gridSt", "");
+  }
+  function refreshGrid() {
+    var tb = $("kmTable"); tb.innerHTML = "";
+    var st = startDate(), rm = rowMode(), labs = rowLabels(rm), n = maxLines(rm), cs = cells();
+    $("grid-card").querySelector(".desc").textContent = "1つのマスに、改行で予定を分けて書けます(" + n + "行まで)。空のマスは空欄で印刷されます(手書き用)。";
+    tb.appendChild(el("caption", { class: "sr" }, "1週間の予定の入力表"));
+    var hr = el("tr"); hr.appendChild(el("th", { class: "corner" }, ""));
+    for (var i = 0; i < 7; i++) { var d = new Date(st); d.setDate(st.getDate() + i); hr.appendChild(el("th", { scope: "col" }, (d.getMonth() + 1) + "/" + d.getDate() + "(" + WD[d.getDay()] + ")")); }
+    tb.appendChild(hr);
+    labs.forEach(function (lab, r) {
+      var tr = el("tr"); tr.appendChild(el("th", { scope: "row" }, rowName(rm, lab, r)));
+      for (var i = 0; i < 7; i++) {
+        (function (i) {
+          var td = el("td"), d = new Date(st); d.setDate(st.getDate() + i);
+          var dl = (d.getMonth() + 1) + "月" + d.getDate() + "日(" + WD[d.getDay()] + ")の";
+          var ta = el("textarea", { rows: String(Math.min(n, 4)), maxlength: String(n * 41), "data-day": dl, "aria-label": dl + rowName(rm, lab, r) }); ta.value = cs[i][r];
+          ta.addEventListener("input", function () { cs[i][r] = cellText(ta.value, n); changed(); });
+          ta.addEventListener("change", function () { trimNote(ta.value, n); ta.value = cs[i][r]; });
+          td.appendChild(ta); tr.appendChild(td);
+        })(i);
+      }
+      tb.appendChild(tr);
+    });
+  }
+  $("clearCells").addEventListener("click", function () {
+    if (!window.confirm("表に入れた予定を全部消します(やることメモは残します)。よろしいですか?")) return;
+    data[rowMode()] = blank();
+    refreshGrid(); changed(); setSt("gridSt", "予定を消しました。");
+  });
+  $("nextWeek").addEventListener("click", function () {
+    var d = startDate(); d.setDate(d.getDate() + 7); $("in-start").value = ymd(d); refreshGrid(); changed();
+    setSt("gridSt", "始まりの日を1週間先(" + (d.getMonth() + 1) + "/" + d.getDate() + ")にしました。予定はそのまま残しています。");
+  });
+
+  // ===== 設定 =====
+  function settings() {
+    var rm = rowMode();
+    var s = {
+      title: oneLine($("in-title").value, 20), start: startDate(), rows: rm, labels: rowLabels(rm),
+      memo: $("in-memo").value.replace(/\r/g, "").split("\n").map(function (l) { return oneLine(l, 24); }).filter(Boolean).slice(0, 12),
+      theme: THEMES[$("in-theme").value] ? $("in-theme").value : "blue",
+      size: SIZES[$("in-size").value] ? $("in-size").value : "a4l",
+      color: null
+    };
+    return extendSettings(s);
+  }
+  function lum(hex) {
+    var v = parseInt(hex.slice(1), 16), ch = [v >> 16 & 255, v >> 8 & 255, v & 255].map(function (x) { x /= 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); });
+    return 0.2126 * ch[0] + 0.7152 * ch[1] + 0.0722 * ch[2];
+  }
+  function mix(hex, to, k) {
+    var a = parseInt(hex.slice(1), 16), b = parseInt(to.slice(1), 16);
+    return "#" + [16, 8, 0].map(function (sh) { var x = Math.round((a >> sh & 255) * (1 - k) + (b >> sh & 255) * k); return (x < 16 ? "0" : "") + x.toString(16); }).join("");
+  }
+  function themeOf(s) {
+    var th = Object.assign({}, THEMES[s.theme]);
+    if (s.color) { th.main = s.color; th.soft = mix(s.color, "#ffffff", 0.86); }
+    th.head = lum(th.main) > 0.45 ? "#222222" : "#ffffff";
+    th.text = lum(th.main) > 0.3 ? mix(th.main, "#000000", 0.45) : th.main;   // 白の上の見出しの色
+    th.line = lum(th.main) > 0.45 ? mix(th.main, "#000000", 0.25) : mix(th.main, "#ffffff", 0.55);
+    th.sun = s.theme === "mono" ? "#000000" : "#c0392b";
+    th.sat = s.theme === "mono" ? "#000000" : s.theme === "blue" && !s.color ? "#1a9fd6" : "#2e6fb7";
+    th.mono = s.theme === "mono";
+    return th;
+  }
+
+  // ===== 描く =====
+  function setFont(ctx, px, w) { ctx.font = (w || "bold") + " " + Math.max(1, Math.floor(px)) + "px " + FONT; }
+  function fit(ctx, text, maxW, px, minPx, w) {
+    px = Math.floor(px); setFont(ctx, px, w);
+    while (px > minPx && ctx.measureText(text).width > maxW) { px -= 1; setFont(ctx, px, w); }
+    if (ctx.measureText(text).width <= maxW) return text;
+    var a = Array.from(text); while (a.length > 1 && ctx.measureText(a.join("") + "…").width > maxW) a.pop();
+    return a.join("") + "…";
+  }
+  function rrect(ctx, x, y, w, h, r) {
+    r = Math.max(0, Math.min(r, w / 2, h / 2));
+    ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+  }
+  var NOHEAD = "ーっゃゅょッャュョァィゥェォぁぃぅぇぉ、。)」』!?！？";
+  // 幅に合わせて折り返す(小さい字・ーで始まる行や、1字だけ残る行を避ける)
+  function wrapAll(ctx, lines, maxW) {
+    var out = [];
+    lines.forEach(function (l) {
+      var a = Array.from(l), part = [], cur = [];
+      while (a.length) {
+        if (!cur.length || ctx.measureText(cur.join("") + a[0]).width <= maxW) { cur.push(a.shift()); continue; }
+        if (NOHEAD.indexOf(a[0]) >= 0 && cur.length > 1) a.unshift(cur.pop());
+        part.push(cur); cur = [];
+      }
+      if (cur.length) part.push(cur);
+      var n = part.length;
+      if (n > 1 && part[n - 1].length === 1 && part[n - 2].length > 2) part[n - 1].unshift(part[n - 2].pop());
+      part.forEach(function (p) { out.push(p.join("")); });
+    });
+    return out;
+  }
+  // 全部のマスに入る、そろった文字の大きさ(まず折り返しなしで、小さくなりすぎるなら折り返す)
+  function fitAll(ctx, texts, bw, bh, base, minPx) {
+    function ok(px, wrap) {
+      setFont(ctx, px);
+      return texts.every(function (tx) {
+        if (!tx) return true;
+        var ls = tx.split("\n");
+        if (!wrap) return ls.length * px * 1.3 <= bh && ls.every(function (l) { return ctx.measureText(l).width <= bw; });
+        return wrapAll(ctx, ls, bw).length * px * 1.3 <= bh;
+      });
+    }
+    function search(wrap) { var lo = Math.floor(minPx), hi = Math.floor(base); if (ok(hi, wrap)) return hi; while (hi - lo > 1) { var mid = (lo + hi) >> 1; if (ok(mid, wrap)) lo = mid; else hi = mid; } return lo; }
+    var noWrap = search(false);
+    if (noWrap >= base * 0.7) return noWrap;
+    return Math.max(noWrap, search(true));
+  }
+  // 予定は左寄せで上から(区切りなしの大きいマスでも読みやすく)
+  function drawCell(ctx, tx, px, bx, by, bw, bh, padX) {
+    if (!tx) return;
+    setFont(ctx, px);
+    var ls = wrapAll(ctx, tx.split("\n"), bw - padX * 2), lh = px * 1.3;
+    var top = Math.max(padX * 0.4, Math.min(padX, (bh - ls.length * lh) / 2));
+    var maxL = Math.max(1, Math.floor((bh - top * 2) / lh));
+    if (ls.length > maxL) {
+      ls = ls.slice(0, maxL);
+      var la = Array.from(ls[maxL - 1]);
+      while (la.length > 1 && ctx.measureText(la.join("") + "…").width > bw - padX * 2) la.pop();
+      ls[maxL - 1] = la.join("") + "…";
+      top = Math.max(padX * 0.4, Math.min(padX, (bh - ls.length * lh) / 2));
+    }
+    var ty = by + top + lh / 2;
+    ctx.textAlign = "left";
+    ls.forEach(function (l) { ctx.fillText(l, bx + padX, ty); ty += lh; });
+  }
+  function header(ctx, th, W, u, pad, title, sub) {
+    ctx.textBaseline = "middle"; ctx.textAlign = "left"; ctx.fillStyle = th.text;
+    ctx.fillText(fit(ctx, title, (W - pad * 2) * 0.6, 72 * u, 28 * u), pad, pad + 40 * u);
+    ctx.fillStyle = "#555"; setFont(ctx, 34 * u, "normal"); ctx.textAlign = "right"; ctx.fillText(sub, W - pad, pad + 44 * u);
+  }
+  function draw(cv, s, k, info) {
+    var W = SIZES[s.size][0], H = SIZES[s.size][1];
+    cv.width = Math.max(1, Math.round(W * k)); cv.height = Math.max(1, Math.round(H * k));
+    var ctx = cv.getContext("2d");
+    if (!ctx) throw new Error("no canvas");
+    ctx.setTransform(k, 0, 0, k, 0, 0);
+    var u = Math.min(W, H) / 1080, th = themeOf(s), cs = data[s.rows];
+    ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, W, H);
+    var pad = (s.size === "post" ? 46 : 70) * u;
+    var e = new Date(s.start); e.setDate(e.getDate() + 6);
+    var ey = e.getFullYear() !== s.start.getFullYear() ? e.getFullYear() + "年 " : "";
+    header(ctx, th, W, u, pad, s.title || "今週の予定", s.start.getFullYear() + "年 " + (s.start.getMonth() + 1) + "/" + s.start.getDate() + "〜" + ey + (e.getMonth() + 1) + "/" + e.getDate());
+    var labs = s.labels, nCat = labs.length, plain = s.rows === "one";
+    var empty = !cs.some(function (r) { return r.slice(0, nCat).some(Boolean); });
+    var memo = s.memo.length ? s.memo : (empty ? ["", "", "", "", "", ""] : []);
+    var memoCols = W > H ? 4 : 2, perM = Math.ceil(memo.length / memoCols);
+    var memoH = memo.length ? Math.min((H - pad * 2) * 0.24, 70 * u + perM * 44 * u + 24 * u) : 0;
+    var gy = pad + 110 * u, gh = H - gy - pad - (memoH ? memoH + 24 * u : 0);
+    var portrait = H > W;
+    // 横: 列=曜日、行=区切り / 縦: 行=曜日、列=区切り
+    var nCol = portrait ? nCat : 7, nRow = portrait ? 7 : nCat;
+    var labW = portrait ? 170 * u : (plain ? 0 : 130 * u), headH = (portrait && plain ? 0 : 70 * u), cw = W - pad * 2;
+    var colW = (cw - labW) / nCol, rowH = (gh - headH) / nRow, gap = 6 * u;
+    info.minPx = 99;
+    function dayOf(i) { var d = new Date(s.start); d.setDate(d.getDate() + i); return d; }
+    function dlabel(d) { return (d.getMonth() + 1) + "/" + d.getDate() + "(" + WD[d.getDay()] + ")"; }
+    function offDay(d) { return d.getDay() === 0 || d.getDay() === 6 || isHoliday(d); }
+    function dayColor(d, def) { return d.getDay() === 0 || isHoliday(d) ? th.sun : d.getDay() === 6 ? th.sat : def; }
+    var texts = []; for (var ti = 0; ti < 7; ti++) for (var tj = 0; tj < nCat; tj++) texts.push(cs[ti][tj]);
+    var cellPx = fitAll(ctx, texts, colW - gap - 28 * u, rowH - gap - 20 * u, Math.min(rowH * 0.3, colW * 0.14, 46 * u), 10 * u);
+    ctx.textAlign = "center";
+    if (headH) {
+      for (var c = 0; c < nCol; c++) {
+        var cx = pad + labW + c * colW, dd = dayOf(c);
+        var lab = portrait ? labs[c] : dlabel(dd);
+        var off = !portrait && offDay(dd);
+        ctx.fillStyle = off && th.mono ? "#ffffff" : portrait ? th.main : dayColor(dd, th.main);
+        rrect(ctx, cx + gap / 2, gy, colW - gap, headH - gap, 12 * u); ctx.fill();
+        if (off && th.mono) { ctx.strokeStyle = "#000000"; ctx.lineWidth = 4 * u; rrect(ctx, cx + gap / 2 + 2 * u, gy + 2 * u, colW - gap - 4 * u, headH - gap - 4 * u, 11 * u); ctx.stroke(); }
+        ctx.fillStyle = off ? (th.mono ? "#000000" : "#ffffff") : th.head;
+        ctx.textAlign = "center"; ctx.fillText(fit(ctx, lab, colW - 20 * u, 32 * u, 12 * u), cx + colW / 2, gy + (headH - gap) / 2);
+      }
+    }
+    for (var r = 0; r < nRow; r++) {
+      var ry = gy + headH + r * rowH, rd = dayOf(r);
+      if (labW) {
+        var rl = portrait ? dlabel(rd) : labs[r];
+        ctx.fillStyle = th.soft; rrect(ctx, pad, ry + gap / 2, labW - gap, rowH - gap, 12 * u); ctx.fill();
+        if (portrait && th.mono && offDay(rd)) { ctx.strokeStyle = "#000000"; ctx.lineWidth = 4 * u; rrect(ctx, pad + 2 * u, ry + gap / 2 + 2 * u, labW - gap - 4 * u, rowH - gap - 4 * u, 11 * u); ctx.stroke(); }
+        ctx.fillStyle = portrait ? dayColor(rd, "#333") : "#333";
+        ctx.textAlign = "center"; ctx.fillText(fit(ctx, rl, labW - 20 * u, 32 * u, 10 * u), pad + (labW - gap) / 2, ry + rowH / 2);
+      }
+      for (var c2 = 0; c2 < nCol; c2++) {
+        var di = portrait ? r : c2, ci = portrait ? c2 : r;
+        var bx = pad + labW + c2 * colW + gap / 2, by = ry + gap / 2, bw = colW - gap, bh = rowH - gap;
+        ctx.fillStyle = "#ffffff"; rrect(ctx, bx, by, bw, bh, 10 * u); ctx.fill();
+        ctx.strokeStyle = th.line; ctx.lineWidth = 2 * u; rrect(ctx, bx, by, bw, bh, 10 * u); ctx.stroke();
+        if (!cs[di][ci]) continue;
+        info.minPx = Math.min(info.minPx, cellPx / u);
+        ctx.fillStyle = "#222"; drawCell(ctx, cs[di][ci], cellPx, bx, by, bw, bh, 14 * u);
+      }
+    }
+    if (memoH) {
+      var my = H - pad - memoH;
+      ctx.fillStyle = th.soft; rrect(ctx, pad, my, cw, memoH, 16 * u); ctx.fill();
+      ctx.textAlign = "left"; ctx.fillStyle = th.text; setFont(ctx, 32 * u); ctx.fillText("やることメモ", pad + 24 * u, my + 36 * u);
+      var colw = (cw - 48 * u) / memoCols, lh2 = Math.min(44 * u, (memoH - 70 * u) / Math.max(1, perM));
+      memo.forEach(function (m, i) {
+        var c = Math.floor(i / perM), rr = i % perM, x = pad + 24 * u + c * colw, y = my + 76 * u + rr * lh2;
+        ctx.fillStyle = "#333";
+        ctx.fillText(fit(ctx, "□ " + m, colw - 12 * u, Math.min(30 * u, lh2 * 0.75), 10 * u, "normal"), x, y);
+        if (!m) { ctx.fillStyle = th.line; ctx.fillRect(x + 50 * u, y + 14 * u, colw - 80 * u, 2 * u); }
+      });
+    }
+    return cv;
+  }
+
+  // ===== 画面 =====
+  var printStale = true;   // 印刷用の画像が今の内容より古いか
+  var last = null, rTimer = null, pTimer = null, pvUrl = null, pvBusy = false, pvAgain = false;
+  var pvCv = document.createElement("canvas");
+  function render() {
+    rTimer = null;
+    var s = settings();
+    syncExtra(s); saveLast();
+    var info = {}, sz = SIZES[s.size], k = Math.min(1, 1100 / Math.max(sz[0], sz[1]));
+    try { draw(pvCv, s, k, info); }
+    catch (e) { last = null; $("saveBtn").disabled = $("printBtn").disabled = true; setSt("st", "見本の画像を作れませんでした。", true); return; }
+    if ($("st").classList.contains("err")) setSt("st", "");
+    if (pvBusy) pvAgain = true;
+    else {
+      pvBusy = true;
+      pvCv.toBlob(function (bl) {
+        pvBusy = false;
+        if (bl) { var old = pvUrl; pvUrl = URL.createObjectURL(bl); $("pvImg").src = pvUrl; $("pvLink").href = pvUrl; if (old) setTimeout(function () { URL.revokeObjectURL(old); }, 60000); }
+        if (pvAgain) { pvAgain = false; render(); }
+      }, "image/png");
+    }
+    var filled = 0; data[s.rows].forEach(function (r) { for (var j = 0; j < s.labels.length; j++) if (r[j]) filled++; });
+    var w = [];
+    if (info.minPx < 20) w.push("マスの文字が小さくなっています。1マスの文字を減らすか、A4にしてください。");
+    var rawMemo = $("in-memo").value.split("\n").map(function (l) { return l.trim(); }).filter(Boolean);
+    if (rawMemo.length > 12 || rawMemo.some(function (l) { return Array.from(l).length > 24; })) w.push("やることメモは12行・1行24字までです(はみ出した分は入りません)。");
+    var wt = w.length ? "⚠ " + w.join(" ") : "";
+    if ($("warn").textContent !== wt) $("warn").textContent = wt;
+    var msg = (filled ? filled + "マスに予定が入っています。" : "予定が空なので、手書き用の週間予定表になります。") + "画像は" + sz[0] + "×" + sz[1] + "です。" + (s.size === "post" ? "印刷はA4横で出ます。" : "");
+    $("info").textContent = msg;
+    $("pvImg").alt = "週間予定表の見本。" + msg;
+    $("saveBtn").disabled = $("printBtn").disabled = false;
+    $("printBtn").textContent = s.size === "post" ? "A4横で印刷する" : "A4で印刷する";
+    last = s; printStale = true;
+    clearTimeout(pTimer); pTimer = setTimeout(buildPrintAsync, 800);
+  }
+  function changed() { clearTimeout(rTimer); rTimer = setTimeout(render, 150); }
+  function flush() { if (rTimer) { clearTimeout(rTimer); render(); } }
+
+  var saving = false;
+  $("saveBtn").addEventListener("click", function () {
+    flush(); if (!last || saving) return;
+    var s = last, cv = document.createElement("canvas"), btn = this;
+    saving = true; btn.disabled = true;
+    function end() { saving = false; btn.disabled = false; cv.width = cv.height = 0; }
+    try { draw(cv, s, 1, {}); } catch (e) { end(); setSt("st", "画像を作れませんでした。", true); return; }
+    cv.toBlob(function (b) {
+      end();
+      if (!b) { setSt("st", "画像を作れませんでした。", true); return; }
+      var a = document.createElement("a"), url = URL.createObjectURL(b);
+      a.href = url; a.download = "yotei_" + ymd(s.start).replace(/-/g, "") + ".png";
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+      setSt("st", "画像を保存しました(パソコンは「ダウンロード」、iPhoneは「ファイル」アプリのダウンロード)。");
+    }, "image/png");
+    track("yotei_save", { rows: s.rows, n: s.labels.length, size: s.size, memo: s.memo.length ? 1 : 0 });
+  });
+
+  // ===== 印刷 =====
+  function printSettings() { var s = Object.assign({}, last); if (s.size !== "a4p") s.size = "a4l"; return s; }
+  function setPage(s) { $("pageStyle").textContent = "@page { size: A4 " + (s.size === "a4p" ? "portrait" : "landscape") + "; margin: 0; } #printArea img { width: " + (s.size === "a4p" ? "209mm; height: 296mm" : "296mm; height: 209mm") + "; }"; }
+  function clearPrint() { var area = $("printArea"), o = area.querySelector("img"); if (o && /^blob:/.test(o.src)) URL.revokeObjectURL(o.src); area.innerHTML = ""; }
+  function buildPrint() {
+    clearTimeout(pTimer); pTimer = null; clearPrint();
+    if (!last) return null;
+    var s = printSettings(), cv = document.createElement("canvas");
+    try { draw(cv, s, 1, {}); } catch (e) { return null; }
+    setPage(s);
+    var im = el("img", { alt: "" }); im.src = cv.toDataURL("image/png"); cv.width = cv.height = 0;
+    $("printArea").appendChild(im); printStale = false;
+    return im;
+  }
+  var pToken = 0;
+  function buildPrintAsync() {
+    pTimer = null;
+    if (!last) return;
+    var s = printSettings(), cv = document.createElement("canvas"), tk = ++pToken;
+    try { draw(cv, s, 1, {}); } catch (e) { return; }
+    cv.toBlob(function (b) {
+      cv.width = cv.height = 0;
+      if (!b || tk !== pToken || pTimer || rTimer) return;
+      setPage(s); clearPrint();
+      var im = el("img", { alt: "" }); im.src = URL.createObjectURL(b); $("printArea").appendChild(im); printStale = false;
+    }, "image/png");
+  }
+  var printing = false;
+  $("printBtn").addEventListener("click", function () {
+    if (printing) return;
+    flush(); pToken++; var im = buildPrint(); if (!im) return;
+    printing = true; setTimeout(function () { printing = false; }, 1500);
+    setSt("st", "印刷画面を開きました。用紙はA4・" + (last.size === "a4p" ? "縦" : "横") + "で印刷します。");
+    track("yotei_print", { rows: last.rows, n: last.labels.length, memo: last.memo.length ? 1 : 0 });
+    (im.decode ? im.decode().catch(function () {}) : Promise.resolve()).then(function () { setTimeout(function () { window.print(); }, 50); });
+  });
+  window.addEventListener("beforeprint", function () { if (rTimer || pTimer || printStale || !$("printArea").firstChild) { flush(); pToken++; buildPrint(); } });
+
+  // ===== 設定の記憶 =====
+  var noSave = false;
+  function snapshot() {
+    var o = {};
+    document.querySelectorAll("[data-save]").forEach(function (e) { o[e.id] = e.type === "checkbox" ? e.checked : e.value; });
+    o.data = data;
+    return o;
+  }
+  function applySnap(o) {
+    if (!o || typeof o !== "object") return;
+    document.querySelectorAll("[data-save]").forEach(function (e) {
+      if (typeof o[e.id] !== "string") return;
+      var v = Array.from(o[e.id]).slice(0, e.maxLength > 0 ? e.maxLength : 16).join("");
+      if (e.tagName === "SELECT" && ![].some.call(e.options, function (op) { return op.value === v; })) return;
+      if (e.type === "date" && v && !realDate(v)) return;
+      if (e.type === "color" && !/^#[0-9a-f]{6}$/i.test(v)) return;
+      e.value = v;
+    });
+    if (o.data && typeof o.data === "object") ["one", "ampm", "people"].forEach(function (k) {
+      var src = o.data[k], n = maxLines(k);
+      if (!Array.isArray(src)) return;
+      for (var i = 0; i < 7; i++) for (var m = 0; m < 5; m++) data[k][i][m] = Array.isArray(src[i]) && typeof src[i][m] === "string" ? cellText(src[i][m], n) : "";
+    });
+  }
+  function saveNow() { if (noSave) return; try { localStorage.setItem(LAST_KEY, JSON.stringify(snapshot())); } catch (e) {} }
+  var saveTimer = null;
+  function saveLast() { clearTimeout(saveTimer); saveTimer = setTimeout(saveNow, 300); }
+  window.addEventListener("pagehide", function () { if (rTimer) flush(); saveNow(); });
+
+  document.querySelectorAll("[data-save]").forEach(function (e) {
+    e.addEventListener(e.tagName === "SELECT" ? "change" : "input", changed);
+  });
+  $("in-start").addEventListener("change", refreshGrid);
+  $("in-rows").addEventListener("change", function () {
+    setSt("gridSt", "");
+    if ($("in-rows").value === "people" && !PEOPLE) { $("in-rows").value = "one"; setSt("gridSt", "行の名前を自分で決めるのは買い切り版(¥100)です。くわしくはページ下の「買い切り版」をご覧ください。"); changed(); }
+    refreshGrid();
+  });
+  document.addEventListener("focusin", function (e) { document.body.classList.toggle("typing", /^(TEXTAREA|INPUT)$/.test(e.target.tagName)); });
+  document.addEventListener("focusout", function () { document.body.classList.remove("typing"); });
+  $("resetAll").addEventListener("click", function () {
+    if (!window.confirm("入力した内容を全部消して、最初の状態に戻します。よろしいですか?")) return;
+    noSave = true;
+    try { localStorage.removeItem(LAST_KEY); } catch (e) {}
+    location.reload();
+  });
+
+  
+
+  try { applySnap(JSON.parse(localStorage.getItem(LAST_KEY) || "null")); } catch (e) {}
+  if (!PEOPLE && $("in-rows").value === "people") $("in-rows").value = "one";
+  var saved = realDate($("in-start").value);
+  if (!saved) $("in-start").value = ymd(defaultMonday());
+  if (EDITION !== "full") {
+    $("privacyNote").innerHTML = '入力した内容はどこにも送信されません(すべてこのブラウザの中で処理します)。このページでは利用状況の把握のためにアクセス解析(Google Analytics)を使っています。<a href="https://policies.google.com/technologies/partner-sites?hl=ja" target="_blank" rel="noopener">Googleによるデータの使用について</a>';
+  }
+  refreshGrid();
+  if (saved) { var end = new Date(saved); end.setDate(end.getDate() + 6); var today = new Date(); today.setHours(0, 0, 0, 0); if (end < today) setSt("gridSt", "前回の週(" + (saved.getMonth() + 1) + "/" + saved.getDate() + "〜)の日付のままです。今週にするときは「日付を1週間先へ」を押すか、始まりの日を変えてください。"); }
+  render();
+})();
+</script>
+<!--UPSELL_JS_START-->
+<script>
+(function () {
+  "use strict";
+  var q = new URLSearchParams(location.search);
+  if (q.get("obs") === "1" || document.documentElement.classList.contains("obs")) return;
+  // 小さな案内(トースト)は、買い切り版がパソコン向けなので、マウス操作の広い画面でだけ出す
+  var pc = !!(window.matchMedia && matchMedia("(pointer:fine) and (min-width:720px)").matches);
+  var buy = document.getElementById("buyLink");
+  var pro = document.getElementById("pro-section");
+  if (!buy || !pro) return;
+  var FEATS = [], CALM = false;
+  var path = location.pathname.replace(/index\.html$/, "");
+  var KEY_CLOSED = "upsell_closed_until:" + path, KEY_SHOWN = "upsell_shown:" + path;
+  function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
+  function sess(k, v) { try { if (v === undefined) return sessionStorage.getItem(k); sessionStorage.setItem(k, v); } catch (e) { return null; } }
+  function gtagEv(name, p) { if (!window.dataLayer) return; (function () { window.dataLayer.push(arguments); })("event", name, p || {}); }
+
+  var shown = false;
+  function blocked() {
+    if (shown || sess(KEY_SHOWN) === "1") return true;
+    var until = Number(store(KEY_CLOSED) || 0);
+    return until && Date.now() < until;
+  }
+  function feats() {
+    if (FEATS.length) return FEATS;
+    var out = [];
+    var lis = pro.querySelectorAll(".feat-list li");
+    for (var i = 0; i < lis.length && out.length < 3; i++) {
+      var all = lis[i].textContent.replace(/\s+/g, " ").trim();
+      if (/スマホ|HTMLファイル|パソコンで使う/.test(all)) continue;
+      var st = lis[i].querySelectorAll("strong");
+      var t = st.length === 1 ? st[0].textContent : all.split(/[::。]/)[0];
+      t = t.replace(/[((][^()()]*[))]/g, "").replace(/\s+/g, " ").trim();
+      if (t.length > 40) t = t.slice(0, 39) + "…";
+      if (t) out.push(t);
+    }
+    return out;
+  }
+  // 「〜してください」「できません」など、失敗の表示が出ていたら案内しない
+  function failed() {
+    var els = document.querySelectorAll('[role="status"], [role="alert"], [aria-live]');
+    for (var i = 0; i < els.length; i++) {
+      if (pro.contains(els[i]) || !els[i].offsetParent) continue;
+      if (/ください|できません|できませんでした|失敗|ありません|エラー/.test(els[i].textContent)) return true;
+    }
+    return false;
+  }
+  function proVisible() {
+    var r = pro.getBoundingClientRect();
+    return r.top < innerHeight && r.bottom > 0;
+  }
+  function show(trigger) {
+    if (!pc || blocked() || (trigger === "action" && failed()) || proVisible()) return;
+    var list = feats();
+    if (!list.length) return;
+    shown = true;
+    sess(KEY_SHOWN, "1");
+    var box = document.createElement("aside");
+    box.className = "upsell-toast" + (CALM ? " upsell-calm" : "");
+    box.setAttribute("aria-label", "買い切り版のご案内");
+    box.setAttribute("aria-live", "polite");
+    document.body.appendChild(box);
+    var p = document.createElement("p");
+    p.textContent = trigger === "limit" && CALM ? "件数が多いときは、パソコン用の買い切り版(¥100・税込)で続けられます:"
+      : trigger === "limit"
+      ? "この先は買い切り版の機能です。パソコン用の買い切り版(¥100・税込)なら:"
+      : CALM ? "件数が多いときや、香典返しの準備をまとめたいときのために、パソコン用の買い切り版(¥100・税込)もあります:" : "うまくできましたか? パソコン用の買い切り版(¥100・税込)なら、さらに:";
+    var ul = document.createElement("ul");
+    list.forEach(function (t) { var li = document.createElement("li"); li.textContent = t; ul.appendChild(li); });
+    var a = document.createElement("a");
+    a.className = "upsell-go";
+    a.id = "upsellToastLink";
+    a.href = buy.href;
+    a.target = "_blank";
+    a.rel = "noopener";
+    a.textContent = "BOOTHで見る(新しいタブ)";
+    var bg = getComputedStyle(buy).backgroundColor;
+    if (bg && !/rgba?\(0, 0, 0, 0\)|transparent/.test(bg)) a.style.background = bg;
+    var x = document.createElement("button");
+    x.type = "button";
+    x.className = "upsell-x";
+    x.setAttribute("aria-label", "この案内を閉じる");
+    x.textContent = "×";
+    function close(remember) {
+      if (box.parentNode) box.parentNode.removeChild(box);
+      document.removeEventListener("keydown", onKey);
+      if (remember) store(KEY_CLOSED, String(Date.now() + 7 * 864e5));
+    }
+    // Escはページ側の操作(選択解除など)にも使われるので、案内の中にフォーカスがある時だけ閉じる
+    function onKey(e) { if (e.key === "Escape" && box.contains(document.activeElement)) close(true); }
+    x.addEventListener("click", function () { close(true); });
+    a.addEventListener("click", function () { setTimeout(function () { close(false); }, 0); });
+    document.addEventListener("keydown", onKey);
+    setTimeout(function () {
+      var note = document.createElement("small");
+      note.className = "upsell-note";
+      note.textContent = "スマホではファイルを開けない機種があります";
+      box.appendChild(x); box.appendChild(p); box.appendChild(ul); box.appendChild(a); box.appendChild(note);
+    }, 50);
+    gtagEv("upsell_show", { trigger: trigger });
+  }
+
+  // 保存・コピー・印刷・書き出しを押した直後(結果を受け取れたタイミング)
+  var OK = /保存|コピー|印刷|書き出|ダウンロード|共有|PDF/;
+  var NG = /読み込|リセット|消|削除|このブラウザに保存|確認|イメージを見る|戻/;
+  document.addEventListener("click", function (e) {
+    var el = e.target && e.target.closest ? e.target.closest("button, a[download], input[type=button], input[type=submit]") : null;
+    if (!el || el.closest("#pro-section, .upsell-toast, #anshin")) return;
+    var label = (el.textContent || el.value || "").replace(/\s+/g, " ");
+    if (!OK.test(label) || NG.test(label)) return;
+    setTimeout(function () { show("action"); }, 1500);
+  }, true);
+
+  // 無料版の上限まわり
+  // (1) ページが出す「買い切り版」の一文に、購入欄へのリンクを足す(スマホでも)。🔒のタブは薄く表示されているので入れない
+  // (2) 案内(パソコンのみ)は、はっきりした合図のときだけ出す: 🔒のクリック・買い切り版にふれたalert・
+  //     初めて出た「〜まで/のみ/以降/入っていません」の上限の一文(計算のたびに出る誘導文や、同じ文の描き直しでは出さない)
+  var SKIP = "#pro-section, .upsell-toast, .upsell-top, #anshin, a, button, label, select, option, h1, h2, h3, .badge, header, footer, nav, textarea, pre, code, [contenteditable], svg";
+  var LIMIT = /まで|のみ|以降|入っていません/;
+  var seenText = {}, ready = false;
+  function goPro(e) {
+    if (e) e.preventDefault();
+    pro.setAttribute("tabindex", "-1");
+    pro.scrollIntoView({ behavior: "smooth", block: "start" });
+    pro.focus({ preventScroll: true });
+  }
+  function linkify(root, deep) {
+    var limitHit = false;
+    var els = root.matches("p, div, span, li") ? [root] : [];
+    if (deep) els = els.concat([].slice.call(root.querySelectorAll("p, div, span, li")));
+    els.forEach(function (el) {
+      if (el.closest(SKIP) || el.closest('[role="radio"], [role="option"], [role="tab"], [role="button"], [tabindex]:not([tabindex="-1"])') || el.querySelector("a, button, p, div, li, input, label")) return;
+      // 選択肢の「○○(買い切り版)」ではなく、文として買い切り版にふれている要素だけ
+      var own = "";
+      for (var n = el.firstChild; n; n = n.nodeType === 1 && n.className === "upsell-inline" ? null : n.nextSibling) if (n.nodeType === 3) own += n.nodeValue;
+      own = own.trim();
+      if (own.indexOf("買い切り版") < 0 || /[((]買い切り版[))]$/.test(own) || /^🔒/.test(own)) return;
+      var key = own.replace(/\d+/g, "#");
+      if (ready && !seenText[key] && LIMIT.test(own) && !el.closest(".teaser, #teaser, [id$=teaser], #tz")) limitHit = true;
+      seenText[key] = 1;
+      if (el.querySelector(".upsell-inline")) return;
+      var a = document.createElement("a");
+      a.className = "upsell-inline";
+      a.href = "#pro-section";
+      a.setAttribute("aria-label", "くわしく:買い切り版の説明へ移動");
+      a.textContent = "くわしく";
+      var ar = document.createElement("span");
+      ar.setAttribute("aria-hidden", "true");
+      ar.textContent = " ↓";
+      a.appendChild(ar);
+      a.addEventListener("click", goPro);
+      el.appendChild(document.createTextNode(" "));
+      el.appendChild(a);
+    });
+    return limitHit;
+  }
+  linkify(document.body, true);
+  setTimeout(function () { ready = true; }, 1500);
+  var topLink = document.querySelector("#upsellTop a");
+  if (topLink) topLink.addEventListener("click", goPro);
+  new MutationObserver(function (ms) {
+    // 変わったところだけを調べる(足された要素はその中も、文字の変更は親要素だけ)
+    var hit = false, done = new Set();
+    function check(t, deep) {
+      if (!t || t.nodeType !== 1 || done.has(t) || t.closest(".upsell-toast")) return;
+      done.add(t);
+      if (linkify(t, deep)) hit = true;
+    }
+    ms.forEach(function (m) {
+      if (m.type === "characterData") { check(m.target.parentNode, false); return; }
+      check(m.target, false);
+      for (var i = 0; i < m.addedNodes.length; i++) if (m.addedNodes[i].nodeType === 1) check(m.addedNodes[i], true);
+    });
+    if (hit) setTimeout(function () { show("limit"); }, 800);
+  }).observe(document.body, { childList: true, subtree: true, characterData: true });
+  document.addEventListener("click", function (e) {
+    var el = e.target && e.target.closest ? e.target.closest("button, div, span, li") : null;
+    var first = el && el.firstChild && el.firstChild.nodeType === 3 ? el.firstChild.nodeValue : "";
+    if (!/^\s*🔒/.test(first) || e.target.closest("#pro-section")) return;
+    if (pc) setTimeout(function () { show("limit"); }, 300); else goPro();
+  }, true);
+  var origAlert = window.alert;
+  window.alert = function (msg) {
+    var r = origAlert.apply(window, arguments);
+    if (/買い切り版/.test(String(msg))) setTimeout(function () { show("limit"); }, 300);
+    return r;
+  };
+})();
+</script>
+<!--UPSELL_JS_END-->
+</body>
+</html>
